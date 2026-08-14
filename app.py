@@ -2,6 +2,8 @@ import streamlit as st
 import sys
 from pathlib import Path
 import time
+from src.utlis import save_metadata
+from src.inference import YOLOv11Inference
 
 sys.path.append(str(Path(__file__).parent))
 
@@ -36,7 +38,9 @@ if option == "Process new images":
             if image_dir:
                 try:
                     with st.spinner("Running object detection..."):
-                        time.sleep(3)
+                        inference = YOLOv11Inference(model_path)
+                        metadata = inference.process_directory(image_dir)
+
                 except Exception as e:
                     st.error(f"Error during inference: {str(e)}")
             else:

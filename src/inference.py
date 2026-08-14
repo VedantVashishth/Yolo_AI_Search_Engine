@@ -34,12 +34,28 @@ class YOLOv11Inference:
                     'bbox' : bbox,
                     'count' : 1
                 })
+
+                class_counts[cls] = class_counts.get(cls, 0) + 1
+
+            for det in detection:
+                det['count'] = class_counts[det['class']]
+
+        return {
+                'image_path' : str(image_path),
+                'detections' : detection,
+                'total_objects' : len(detection),
+                'unique_class' : list(class_counts.keys()), 
+                'class_counts' : class_counts 
+        }    
+
+                
     def process_directory(self , directory):
         metadata = []
         patterns = [f"*.{ext}" for ext in self.extensions]
         image_path = []
 
         for pattern in patterns:
+           # image_path.append(Path(directory).glob(pattern))
             image_path.extend(Path(directory).glob(pattern))
 
         for img_path in image_path:
@@ -48,3 +64,4 @@ class YOLOv11Inference:
             except Exception as e:
                 print(f"Error processing {img_path}: {str(e)}")
                 continue
+        return metadata
