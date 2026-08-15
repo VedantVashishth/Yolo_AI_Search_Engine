@@ -55,7 +55,7 @@ class YOLOv11Inference:
         image_path = []
 
         for pattern in patterns:
-           # image_path.append(Path(directory).glob(pattern))
+            #image_path.append(Path(directory).glob(pattern))
             image_path.extend(Path(directory).glob(pattern))
 
         for img_path in image_path:

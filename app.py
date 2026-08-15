@@ -4,12 +4,16 @@ from pathlib import Path
 import time
 from src.utlis import save_metadata
 from src.inference import YOLOv11Inference
+from src.utils import save_metadata, load_metadata, get_unique_classes_counts
+
 
 sys.path.append(str(Path(__file__).parent))
 
 def init_session_state():
     session_defaults = {
-        "image_dir" : "path"
+    "metadata" : None,
+    "unique_classes" : [],
+    "count_options" : {}
     }
 
     for key, value in session_defaults.items():
@@ -38,8 +42,13 @@ if option == "Process new images":
             if image_dir:
                 try:
                     with st.spinner("Running object detection..."):
-                        inference = YOLOv11Inference(model_path)
-                        metadata = inference.process_directory(image_dir)
+                        inferencer = YOLOv11Inference(model_path)
+                        metadata = inferencer.process_directory(image_dir)
+                        metadata_path = save_metadata(metadata, image_dir)
+                        st.success(f"Processed {len(metadata)} images. Metadata saved to:")
+                        st.code(str(metadata_path))
+                        st.session_state.metadata = metadata
+                        st.session_state.unique_classes, st.session_state.count_options = get_unique_classes_counts(metadata)
 
                 except Exception as e:
                     st.error(f"Error during inference: {str(e)}")
@@ -53,9 +62,11 @@ else:
         if st.button("Load Metadata"):
             if metadata_path:
                 try:
-                    with st.spinner("Loading Metadata..."):
-                        time.sleep(2)
-                        st.success(f"Successfully loaded metadata")
+                   with st.spinner("Loading Metadata..."):
+                        metadata = load_metadata(metadata_path)
+                        st.session_state.metadata = metadata
+                        st.session_state.unique_classes, st.session_state.count_options = get_unique_classes_counts(metadata)
+                        st.success(f"Successfully loaded metadata for {len(metadata)} images.")
                 except Exception as e:
                     st.error(f"Error loading metadata: {str(e)}")
             else:
