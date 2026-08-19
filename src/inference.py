@@ -5,7 +5,13 @@ from PIL import Image
 import numpy
 from src.config import load_config
 
+
+#This file exists because: running object detection needs several moving parts working together — loading the model, feeding it images, and turning its raw output into something usable. Wrapping all of that in a class keeps it self-contained and reusable, instead of scattering loose functions everywhere.
+
 class YOLOv11Inference:
+
+    #The class loads the model once in __init__ — that's the whole reason it's a class and not a function.
+
     def __init__(self, model_name):
         self.model = YOLO(model_name)
 
@@ -22,7 +28,7 @@ class YOLOv11Inference:
         detection = []
         class_counts = {}
 
-        for result in results:
+        for result in results: #results = [<ultralytics Result object for this image>] You can't print this directly
             for box in result.boxes:
                 cls = result.names[int(box.cls)]
                 conf = float(box.conf)
@@ -49,14 +55,13 @@ class YOLOv11Inference:
         }    
 
                 
-    def process_directory(self , directory):
+    def process_directory(self , directory): #Take a folder → find all images inside it → run process_image() on each image → collect the results.
         metadata = []
         patterns = [f"*.{ext}" for ext in self.extensions]
         image_path = []
 
         for pattern in patterns:
-            #image_path.append(Path(directory).glob(pattern))
-            image_path.extend(Path(directory).glob(pattern))
+            image_path.append(Path(directory).glob(pattern))
 
         for img_path in image_path:
             try:
