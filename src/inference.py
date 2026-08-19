@@ -1,3 +1,5 @@
+from importlib.metadata import metadata
+
 from ultralytics import YOLO
 from pathlib import Path
 import torch
@@ -55,18 +57,20 @@ class YOLOv11Inference:
         }    
 
                 
-    def process_directory(self , directory): #Take a folder → find all images inside it → run process_image() on each image → collect the results.
+    def process_directory(self, directory):
         metadata = []
-        patterns = [f"*.{ext}" for ext in self.extensions]
-        image_path = []
 
+        patterns = [f"*{ext}" for ext in self.extensions]
+
+        image_paths = []
         for pattern in patterns:
-            image_path.append(Path(directory).glob(pattern))
+            image_paths.extend(Path(directory).glob(pattern))
 
-        for img_path in image_path:
+        for img_path in image_paths:
             try:
-                metadata.extend(self.process_image(img_path))
+                metadata.append(self.process_image(img_path))
             except Exception as e:
                 print(f"Error processing {img_path}: {str(e)}")
                 continue
+        # print(metadata)
         return metadata
